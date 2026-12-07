@@ -1,0 +1,30 @@
+# Maven & Java
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.log
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# Environment & Secrets
+.env
+.env.local
+
+# Node & Angular
+banking-frontend/node_modules/
+banking-frontend/dist/
+banking-frontend/.angular/
+
+# OS
+.DS_Store
+Thumbs.db
