@@ -1,0 +1,118 @@
+{
+  "realm": "banking-realm",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 1800,
+  "roles": {
+    "realm": [
+      {
+        "name": "CLIENT",
+        "description": "Client bancaire (gestion de ses bénéficiaires, virements et assistant MCP)"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrateur bancaire (supervision et validation des virements)"
+      },
+      {
+        "name": "MCP_SERVICE",
+        "description": "Compte technique interservices pour l'initialisation des flux MCP"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "banking-frontend",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:4200/*",
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "chatbot-mcp-client",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "chatbot-mcp-secret-change-me",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "client1",
+      "enabled": true,
+      "email": "client1@enset-bank.ma",
+      "emailVerified": true,
+      "firstName": "Mohamed Reda",
+      "lastName": "Elansari",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ]
+    },
+    {
+      "username": "client2",
+      "enabled": true,
+      "email": "client2@enset-bank.ma",
+      "emailVerified": true,
+      "firstName": "Sara",
+      "lastName": "Bennani",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ]
+    },
+    {
+      "username": "admin1",
+      "enabled": true,
+      "email": "admin1@enset-bank.ma",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Banque",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT",
+        "ADMIN"
+      ]
+    },
+    {
+      "username": "service-account-chatbot-mcp-client",
+      "enabled": true,
+      "serviceAccountClientId": "chatbot-mcp-client",
+      "realmRoles": [
+        "MCP_SERVICE"
+      ]
+    }
+  ]
+}
