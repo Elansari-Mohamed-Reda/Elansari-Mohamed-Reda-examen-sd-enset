@@ -1,0 +1,60 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Détails du bénéficiaire</h2>
+    <p class="text-muted mb-0">Projection de lecture et historique Event Sourcing (Axon Server)</p>
+  </div>
+  <a routerLink="/beneficiaries" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="bank-card p-4 text-center text-muted">Chargement...</div>
+} @else if (beneficiary(); as b) {
+  <div class="row g-4">
+    <div class="col-12 col-lg-5">
+      <div class="bank-card p-4">
+        <h3 class="h6 fw-bold mb-3">Informations bancaires</h3>
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted">Identifiant</dt>
+          <dd class="col-sm-8 rib-mono small">{{ b.id }}</dd>
+          <dt class="col-sm-4 text-muted">Nom</dt>
+          <dd class="col-sm-8 fw-semibold">{{ b.nom }}</dd>
+          <dt class="col-sm-4 text-muted">Prénom</dt>
+          <dd class="col-sm-8">{{ b.prenom }}</dd>
+          <dt class="col-sm-4 text-muted">RIB</dt>
+          <dd class="col-sm-8 rib-mono">{{ b.rib }}</dd>
+          <dt class="col-sm-4 text-muted">Type</dt>
+          <dd class="col-sm-8"><span class="badge bg-primary-subtle text-primary">{{ b.typePersonne }}</span></dd>
+          <dt class="col-sm-4 text-muted">Client</dt>
+          <dd class="col-sm-8">{{ b.ownerUsername }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <div class="bank-card p-4">
+        <h3 class="h6 fw-bold mb-3">Flux d'événements Axon</h3>
+        @if (events().length === 0) {
+          <p class="text-muted mb-0">Aucun événement trouvé.</p>
+        } @else {
+          <div class="d-flex flex-column gap-3">
+            @for (ev of events(); track $index) {
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge bg-dark">{{ ev.payloadType || ev.type || 'DomainEvent' }}</span>
+                  <span class="small text-muted">{{ ev.timestamp }}</span>
+                </div>
+                <pre class="mb-0 small">{{ ev.payload | json }}</pre>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

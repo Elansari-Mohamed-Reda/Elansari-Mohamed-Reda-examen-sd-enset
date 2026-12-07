@@ -1,0 +1,104 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Gestion des virements</h2>
+    <p class="text-muted mb-0">Consultation, suivi d'état et historique des virements bancaires</p>
+  </div>
+  <a routerLink="/transfers/new" class="btn btn-primary">
+    <i class="bi bi-send me-1"></i>Nouveau virement
+  </a>
+</div>
+
+<div class="bank-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-auto">
+      <label class="form-label mb-0 fw-medium">Filtrer par état :</label>
+    </div>
+    <div class="col-auto">
+      <select class="form-select form-select-sm" [(ngModel)]="statusFilter" (change)="load()">
+        <option value="">Tous les états</option>
+        <option value="PENDING">PENDING</option>
+        <option value="EXECUTED">EXECUTED</option>
+        <option value="REJECTED">REJECTED</option>
+        <option value="CANCELED">CANCELED</option>
+      </select>
+    </div>
+    <div class="col-auto">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="load()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+      </button>
+    </div>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+@if (success()) {
+  <div class="alert alert-success">{{ success() }}</div>
+}
+
+<div class="bank-card p-0 overflow-hidden">
+  @if (loading()) {
+    <div class="p-4 text-center text-muted">Chargement des virements...</div>
+  } @else if (transfers().length === 0) {
+    <div class="p-5 text-center text-muted">
+      <i class="bi bi-arrow-left-right fs-1 d-block mb-2"></i>
+      Aucun virement trouvé.
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Compte débité</th>
+            <th>Type</th>
+            <th class="text-end">Montant</th>
+            <th>État</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of transfers(); track t.id) {
+            <tr>
+              <td class="small text-muted">{{ t.date | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <div class="fw-semibold">{{ t.description }}</div>
+                <div class="small text-muted rib-mono">Bén: {{ t.beneficiaryId }}</div>
+              </td>
+              <td class="rib-mono small">{{ t.ribCompteDebite }}</td>
+              <td>
+                <span class="badge" [class]="t.type === 'INSTANTANE' ? 'bg-info-subtle text-info-emphasis' : 'bg-light text-dark border'">
+                  {{ t.type }}
+                </span>
+              </td>
+              <td class="text-end fw-bold">{{ t.montant | number:'1.2-2' }} DH</td>
+              <td><span class="bank-badge" [class]="statusBadgeClass(t.etat)">{{ t.etat }}</span></td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <a [routerLink]="['/transfers', t.id]" class="btn btn-outline-secondary" title="Détails & Événements">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  @if (t.etat === 'PENDING') {
+                    @if (auth.isAdmin()) {
+                      <button type="button" class="btn btn-outline-success" title="Exécuter" (click)="updateStatus(t, 'EXECUTED')">
+                        <i class="bi bi-check-lg"></i>
+                      </button>
+                      <button type="button" class="btn btn-outline-danger" title="Rejeter" (click)="updateStatus(t, 'REJECTED')">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    }
+                    <button type="button" class="btn btn-outline-warning" title="Annuler" (click)="updateStatus(t, 'CANCELED')">
+                      <i class="bi bi-slash-circle"></i>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

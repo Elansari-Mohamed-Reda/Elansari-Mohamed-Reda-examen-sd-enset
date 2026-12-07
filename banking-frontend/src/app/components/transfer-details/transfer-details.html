@@ -1,0 +1,78 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Détails du virement</h2>
+    <p class="text-muted mb-0">Suivi d'état et journal d'événements Event Sourcing</p>
+  </div>
+  <a routerLink="/transfers" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+@if (success()) {
+  <div class="alert alert-success">{{ success() }}</div>
+}
+
+@if (loading()) {
+  <div class="bank-card p-4 text-center text-muted">Chargement...</div>
+} @else if (transfer(); as t) {
+  <div class="row g-4">
+    <div class="col-12 col-lg-5">
+      <div class="bank-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="h6 fw-bold mb-0">Informations du virement</h3>
+          <span class="badge bg-dark">{{ t.etat }}</span>
+        </div>
+        <dl class="row mb-3">
+          <dt class="col-sm-4 text-muted">ID</dt>
+          <dd class="col-sm-8 rib-mono small">{{ t.id }}</dd>
+          <dt class="col-sm-4 text-muted">Bénéficiaire</dt>
+          <dd class="col-sm-8 rib-mono small">{{ t.beneficiaryId }}</dd>
+          <dt class="col-sm-4 text-muted">RIB débité</dt>
+          <dd class="col-sm-8 rib-mono small">{{ t.ribCompteDebite }}</dd>
+          <dt class="col-sm-4 text-muted">Montant</dt>
+          <dd class="col-sm-8 fw-bold fs-5">{{ t.montant | number:'1.2-2' }} DH</dd>
+          <dt class="col-sm-4 text-muted">Type</dt>
+          <dd class="col-sm-8">{{ t.type }}</dd>
+          <dt class="col-sm-4 text-muted">Date</dt>
+          <dd class="col-sm-8">{{ t.date | date:'dd/MM/yyyy HH:mm:ss' }}</dd>
+          <dt class="col-sm-4 text-muted">Motif</dt>
+          <dd class="col-sm-8">{{ t.description }}</dd>
+          @if (t.statusReason) {
+            <dt class="col-sm-4 text-muted">Décision</dt>
+            <dd class="col-sm-8 text-muted">{{ t.statusReason }}</dd>
+          }
+        </dl>
+
+        @if (t.etat === 'PENDING') {
+          <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+            @if (auth.isAdmin()) {
+              <button class="btn btn-success btn-sm" (click)="transition('EXECUTED')">Exécuter</button>
+              <button class="btn btn-danger btn-sm" (click)="transition('REJECTED')">Rejeter</button>
+            }
+            <button class="btn btn-outline-secondary btn-sm" (click)="transition('CANCELED')">Annuler</button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <div class="bank-card p-4">
+        <h3 class="h6 fw-bold mb-3">Historique des événements Axon</h3>
+        <div class="d-flex flex-column gap-3">
+          @for (ev of events(); track $index) {
+            <div class="border rounded-3 p-3 bg-light">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-primary">{{ ev.payloadType || ev.type || 'Event' }}</span>
+                <span class="small text-muted">{{ ev.timestamp }}</span>
+              </div>
+              <pre class="mb-0 small">{{ ev.payload | json }}</pre>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

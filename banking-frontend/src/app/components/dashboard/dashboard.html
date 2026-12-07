@@ -1,0 +1,131 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Tableau de bord bancaire</h2>
+    <p class="text-muted mb-0">Vue synthétique des bénéficiaires et virements (CQRS Query Side)</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a routerLink="/beneficiaries/new" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-person-plus me-1"></i>Nouveau bénéficiaire
+    </a>
+    <a routerLink="/transfers/new" class="btn btn-primary btn-sm">
+      <i class="bi bi-send me-1"></i>Nouveau virement
+    </a>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="bank-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted small">Bénéficiaires</div>
+          <div class="fs-3 fw-bold mt-1">{{ beneficiaries().length }}</div>
+        </div>
+        <div class="rounded-3 p-3 bg-primary-subtle text-primary">
+          <i class="bi bi-people fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="bank-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted small">Total Virements</div>
+          <div class="fs-3 fw-bold mt-1">{{ transfers().length }}</div>
+        </div>
+        <div class="rounded-3 p-3 bg-info-subtle text-info-emphasis">
+          <i class="bi bi-arrow-left-right fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="bank-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted small">En attente</div>
+          <div class="fs-3 fw-bold mt-1">{{ pendingCount() }}</div>
+        </div>
+        <div class="rounded-3 p-3 bg-warning-subtle text-warning-emphasis">
+          <i class="bi bi-hourglass-split fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="bank-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted small">Volume Exécuté</div>
+          <div class="fs-3 fw-bold mt-1">{{ totalVolume() | number:'1.2-2' }} <span class="fs-6 text-muted">DH</span></div>
+        </div>
+        <div class="rounded-3 p-3 bg-success-subtle text-success">
+          <i class="bi bi-cash-stack fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart + Recent Activity -->
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="bank-card p-4 h-100">
+      <h3 class="h6 fw-bold mb-3">Répartition des virements par état</h3>
+      <div style="height: 270px; position: relative;">
+        <canvas #statusChart></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="bank-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h6 fw-bold mb-0">Activité récente</h3>
+        <a routerLink="/transfers" class="small text-decoration-none">Voir tout</a>
+      </div>
+      @if (loading()) {
+        <div class="text-center py-4 text-muted">Chargement...</div>
+      } @else if (recentTransfers().length === 0) {
+        <div class="text-center py-4 text-muted">
+          Aucun virement enregistré pour le moment.
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Type</th>
+                <th class="text-end">Montant</th>
+                <th>État</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of recentTransfers(); track t.id) {
+                <tr>
+                  <td class="small text-muted">{{ t.date | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td>
+                    <a [routerLink]="['/transfers', t.id]" class="text-decoration-none fw-medium">
+                      {{ t.description }}
+                    </a>
+                  </td>
+                  <td><span class="badge bg-light text-dark border">{{ t.type }}</span></td>
+                  <td class="text-end fw-semibold">{{ t.montant | number:'1.2-2' }} DH</td>
+                  <td><span class="bank-badge" [class]="statusBadgeClass(t.etat)">{{ t.etat }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</div>

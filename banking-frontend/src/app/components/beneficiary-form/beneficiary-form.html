@@ -1,0 +1,74 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">{{ isEdit() ? 'Modifier le bénéficiaire' : 'Nouveau bénéficiaire' }}</h2>
+    <p class="text-muted mb-0">Vérification du format RIB (24 chiffres) et simulation POC de contrôle bancaire</p>
+  </div>
+  <a routerLink="/beneficiaries" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+<div class="bank-card p-4" style="max-width: 720px;">
+  <div class="alert alert-info small mb-4">
+    <i class="bi bi-info-circle me-1"></i>
+    <strong>Simulation POC :</strong> La validation externe du RIB est simulée localement côté agrégat.
+    Les RIB commençant par <code>000000</code> ou <code>999</code> sont rejetés à des fins de test.
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  <form (ngSubmit)="submit()">
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-medium">Nom / Raison sociale *</label>
+        <input type="text" class="form-control" name="nom" [(ngModel)]="nom" required placeholder="Ex: Alami" />
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-medium">Prénom / Représentant *</label>
+        <input type="text" class="form-control" name="prenom" [(ngModel)]="prenom" required placeholder="Ex: Youssef" />
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-medium">Type de personne *</label>
+        <select class="form-select" name="typePersonne" [(ngModel)]="typePersonne">
+          <option value="PHYSIQUE">PHYSIQUE</option>
+          <option value="MORALE">MORALE</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-md-8">
+        <label class="form-label fw-medium">RIB (24 chiffres) *</label>
+        <input
+          type="text"
+          class="form-control rib-mono"
+          name="rib"
+          [(ngModel)]="rib"
+          required
+          placeholder="011780000012345678901234"
+        />
+        <div class="mt-2 d-flex gap-2">
+          <button type="button" class="btn btn-link btn-sm p-0" (click)="fillSampleRib(true)">
+            Remplir RIB valide
+          </button>
+          <span class="text-muted">·</span>
+          <button type="button" class="btn btn-link btn-sm p-0 text-danger" (click)="fillSampleRib(false)">
+            Tester RIB rejeté POC
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-1"></span>
+        }
+        {{ isEdit() ? 'Mettre à jour' : 'Créer le bénéficiaire' }}
+      </button>
+      <a routerLink="/beneficiaries" class="btn btn-light border">Annuler</a>
+    </div>
+  </form>
+</div>

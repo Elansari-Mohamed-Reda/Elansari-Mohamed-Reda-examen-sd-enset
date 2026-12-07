@@ -1,0 +1,109 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Assistant conversationnel MCP</h2>
+    <p class="text-muted mb-0">Interrogation en langage naturel des services Query via Model Context Protocol (lecture seule)</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-8">
+    <div class="bank-card p-3 d-flex flex-column" style="height: 620px;">
+      <!-- Suggestions -->
+      <div class="d-flex flex-wrap gap-2 pb-3 border-bottom mb-3">
+        @for (s of suggestions; track s) {
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill" (click)="sendSuggestion(s)">
+            {{ s }}
+          </button>
+        }
+      </div>
+
+      <!-- Messages -->
+      <div class="flex-grow-1 overflow-auto pe-2 d-flex flex-column gap-3">
+        @for (m of messages(); track $index) {
+          <div class="d-flex" [class.justify-content-end]="m.sender === 'user'">
+            <div
+              class="p-3 rounded-3"
+              style="max-width: 85%;"
+              [class]="
+                m.sender === 'user'
+                  ? 'bg-primary text-white'
+                  : m.sender === 'error'
+                  ? 'bg-danger-subtle text-danger border border-danger-subtle'
+                  : 'bg-light border'
+              "
+            >
+              <div class="d-flex align-items-center gap-2 mb-1 small opacity-75">
+                <span class="fw-semibold">
+                  {{ m.sender === 'user' ? 'Vous' : m.sender === 'error' ? 'Erreur' : 'Assistant MCP' }}
+                </span>
+                @if (m.mode) {
+                  <span class="badge bg-dark-subtle text-dark">{{ m.mode }}</span>
+                }
+                <span>{{ m.timestamp | date:'HH:mm:ss' }}</span>
+              </div>
+              <div style="white-space: pre-wrap;">{{ m.text }}</div>
+
+              @if (m.toolsCalled && m.toolsCalled.length > 0) {
+                <div class="mt-2 pt-2 border-top small">
+                  <span class="text-muted me-1">Outils MCP appelés :</span>
+                  @for (tool of m.toolsCalled; track tool) {
+                    <span class="badge bg-success-subtle text-success me-1">{{ tool }}</span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        @if (loading()) {
+          <div class="text-muted small d-flex align-items-center gap-2">
+            <span class="spinner-border spinner-border-sm"></span>
+            Consultation des outils MCP en cours...
+          </div>
+        }
+      </div>
+
+      <!-- Input -->
+      <form class="pt-3 border-top mt-3 d-flex gap-2" (ngSubmit)="send()">
+        <input
+          type="text"
+          class="form-control"
+          name="inputMessage"
+          [(ngModel)]="inputMessage"
+          placeholder="Posez votre question (ex: Quels sont mes bénéficiaires ?)"
+          [disabled]="loading()"
+        />
+        <button type="submit" class="btn btn-primary" [disabled]="loading() || !inputMessage.trim()">
+          <i class="bi bi-send"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Discovered MCP Tools Panel -->
+  <div class="col-12 col-lg-4">
+    <div class="bank-card p-4">
+      <h3 class="h6 fw-bold mb-2">
+        <i class="bi bi-plug me-1 text-primary"></i>Outils MCP découverts
+      </h3>
+      <p class="small text-muted mb-3">
+        Capacités exposées dynamiquement en lecture seule par <code>beneficiary-service</code> et <code>transfer-service</code>.
+      </p>
+
+      @if (toolsError()) {
+        <div class="alert alert-warning small">{{ toolsError() }}</div>
+      } @else if (tools().length === 0) {
+        <p class="small text-muted mb-0">Aucun outil découvert pour l'instant.</p>
+      } @else {
+        <div class="d-flex flex-column gap-2">
+          @for (tool of tools(); track tool.name) {
+            <div class="border rounded-3 p-2 bg-light">
+              <div class="fw-semibold small text-primary">{{ tool.name }}</div>
+              <div class="small text-muted">{{ tool.description }}</div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

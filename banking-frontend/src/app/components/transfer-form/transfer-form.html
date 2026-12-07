@@ -1,0 +1,100 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Nouveau virement bancaire</h2>
+    <p class="text-muted mb-0">Validation du bénéficiaire (Axon), montant &gt; 100 DH et vérification simulée du solde</p>
+  </div>
+  <a routerLink="/transfers" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+<div class="bank-card p-4" style="max-width: 760px;">
+  <div class="alert alert-info small mb-4">
+    <i class="bi bi-info-circle me-1"></i>
+    <strong>Simulation POC du solde :</strong>
+    Un RIB se terminant par <code>0000</code> simule un solde de <strong>500,00 DH</strong> ;
+    un RIB standard simule un solde de <strong>50 000,00 DH</strong>. Aucun débit bancaire réel n'est exécuté.
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  <form (ngSubmit)="submit()">
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label fw-medium">Bénéficiaire *</label>
+        <select class="form-select" name="beneficiaryId" [(ngModel)]="beneficiaryId" required>
+          @if (beneficiaries().length === 0) {
+            <option value="">-- Aucun bénéficiaire disponible --</option>
+          }
+          @for (b of beneficiaries(); track b.id) {
+            <option [value]="b.id">{{ b.nom }} {{ b.prenom }} — {{ b.rib }} ({{ b.typePersonne }})</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label fw-medium">RIB du compte débité (24 chiffres) *</label>
+        <input
+          type="text"
+          class="form-control rib-mono"
+          name="ribCompteDebite"
+          [(ngModel)]="ribCompteDebite"
+          required
+        />
+        <div class="mt-2 d-flex flex-wrap gap-2 small">
+          <button type="button" class="btn btn-link btn-sm p-0" (click)="setSourceRib('011780000012345678901234')">
+            Compte principal (solde simulé 50 000 DH)
+          </button>
+          <span class="text-muted">·</span>
+          <button type="button" class="btn btn-link btn-sm p-0 text-warning-emphasis" (click)="setSourceRib('011780000012345678900000')">
+            Compte test faible solde (500 DH)
+          </button>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-medium">Montant (DH, strictement &gt; 100) *</label>
+        <input
+          type="number"
+          step="0.01"
+          class="form-control"
+          name="montant"
+          [(ngModel)]="montant"
+          required
+        />
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-medium">Type de virement *</label>
+        <select class="form-select" name="type" [(ngModel)]="type">
+          <option value="NORMAL">NORMAL (statut initial PENDING)</option>
+          <option value="INSTANTANE">INSTANTANE (exécution immédiate)</option>
+        </select>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label fw-medium">Description / Motif *</label>
+        <input
+          type="text"
+          class="form-control"
+          name="description"
+          [(ngModel)]="description"
+          required
+          placeholder="Ex: Paiement loyer mensuel"
+        />
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-1"></span>
+        }
+        Valider le virement
+      </button>
+      <a routerLink="/transfers" class="btn btn-light border">Annuler</a>
+    </div>
+  </form>
+</div>
